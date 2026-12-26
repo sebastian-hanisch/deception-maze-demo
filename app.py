@@ -45,6 +45,19 @@ und sie ist die Wurzel einer ganzen Linie: Novelty Search und Quality-Diversity 
 weit sich das Problem schon mit einfachen Mitteln (mehr Individuen, stärkere Mutation) lösen lässt.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wenn-naeher-nicht-besser-ist-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Roboter soll in einem Hof zum Ziel fahren. Eine Suche probiert viele Befehlslisten aus und behält eher die, deren Fahrt nah am Ziel endet. Steht eine Mauer dazwischen, kann genau das in die Irre führen: Direkt vor der Mauer ist man dem Ziel in Luftlinie nah, und der Weg durch die Öffnung sieht zunächst schlechter aus.
+
+Die Demo zeigt fünf Höfe mit wachsendem Umweg. Sie misst, in welchen die Suche trotzdem ankommt, ob mehr Versuche auf einmal oder stärkere Änderungen helfen, und wo keine der ausprobierten Einstellungen mehr reicht. Die Höfe sind vereinfachte Rechenbilder mit selbst gewählten Maßen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/wenn-naeher-nicht-besser-ist-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Stück 1 der Linie „Novelty Search und Quality-Diversity“. Die Suche ist ein einfacher Genetischer Algorithmus wie im [genetic-algorithm-demo](https://sebastianhanisch-genetic-algorithm-demo.streamlit.app/); "
     "jedes Folgestück hebt genau eine Annahme dieses Stücks auf."
@@ -194,6 +207,27 @@ st.caption(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wenn-naeher-nicht-besser-ist-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind ein Labyrinth mit Start und Ziel und ein Roboter mit fester Steuerfolge. Gesucht ist eine Steuerfolge, deren Fahrt nahe am Ziel endet; ein Genetischer Algorithmus sucht sie und kennt dabei nur die Luftlinie vom Endpunkt zum Ziel.
+
+| Symbol | Bedeutung |
+|---|---|
+| $g$ | Steuerfolge: je Schritt ein Drehbefehl $a_t$ und ein Tempobefehl $v_t$ |
+| $x_t$, $y_t$, $\theta_t$ | Position und Fahrtrichtung des Roboters nach Schritt $t$ |
+| $b(g)$ | Verhalten: die Endposition der Fahrt mit der Steuerfolge $g$ |
+| $z$ | Ziel |
+| $f(g)$ | Fitness: negativer Abstand der Endposition zum Ziel |
+| $c$, $m_c$ | freie Zelle und ihr Mittelpunkt |
+| $e(c)$ | Luftlinie von der Zellmitte zum Ziel |
+| $d(c)$ | Länge des kürzesten Wegs in Zellen von $c$ zum Ziel |
+| $\rho$ | Fitness-Distanz-Korrelation, hier zwischen $e(c)$ und $d(c)$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/wenn-naeher-nicht-besser-ist-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Kinematik.** Zustand $(x_t, y_t, \theta_t)$; $\theta_{t+1} = \theta_t + a_t\,\Delta\theta_{\max}$, Fahrt $v_t\,s_{\max}$ in Richtung $\theta_{t+1}$; liegt der neue Punkt in einer belegten Zelle, bleibt die Position unverändert.
