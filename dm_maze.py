@@ -1,10 +1,10 @@
 """Das Labyrinth und seine Täuschungsmaße.
 
 Raster `grid[i, j]` (True = Wand). Der Roboter startet unten links, das Ziel liegt oben links; dazwischen steht eine Querwand mit einer Öffnung. Je weiter die Öffnung vom Start-Ziel-Weg entfernt liegt, desto
-länger der Umweg, der zunächst **vom Ziel wegführt**. Eine Suche, die nur den Abstand zum Ziel kennt (die Fitness), läuft an die Wand unter dem Ziel und bleibt dort stehen: ein lokales Optimum.
+länger der Umweg, der zunächst **vom Ziel wegführt**. Eine Suche, die nur den Abstand zum Ziel kennt (die Fitness), kann an die Wand unter dem Ziel laufen und dort hängen bleiben: ein lokales Optimum.
 
-Täuschungsmaße (alle exakt, ohne Suche): kürzester Weg (Breitensuche) gegen Luftlinie (**Umwegfaktor**), **Fitness-Distanz-Korrelation** (Jones und Forrest 1995: Korrelation zwischen Luftlinie zum Ziel und
-wahrem Weg zum Ziel über alle freien Zellen) und die **lokalen Minima der Fitness** (freie Zellen, deren Luftlinie zum Ziel kleiner ist als die aller freien Nachbarzellen: dort bleibt die Suche hängen)."""
+Täuschungsmaße (alle exakt, ohne Suche): kürzester Weg (Breitensuche) gegen Luftlinie (**Umwegfaktor**), **Fitness-Distanz-Korrelation** (in Anlehnung an Jones und Forrest 1995: Korrelation zwischen Luftlinie zum Ziel und
+wahrem Weg zum Ziel über alle freien Zellen) und die **lokalen Minima der Fitness** (freie Zellen ohne freie Nachbarzelle mit kleinerer Luftlinie zum Ziel: dort kann die Suche hängen bleiben)."""
 
 from collections import deque
 
@@ -14,7 +14,7 @@ import dm_constants as C
 
 
 def make_maze(level):
-    """Labyrinth der Stufe `level`: 0 freies Feld; 1 bis 3 eine Querwand (Zeile j = 12) mit Öffnung links (Spalten 3 bis 5), in der Mitte (11 bis 13), rechts (19 bis 21); 4 zwei Wände (j = 7 mit Öffnung rechts,
+    """Labyrinth der Stufe `level`: 0 freies Feld; 1 bis 3 eine Querwand (Zeile j = 12) mit Öffnung links (Spalten 3 bis 5), in der Mitte (11 bis 13), rechts (19 bis 21); 4 drei Wände (j = 7 mit Öffnung rechts,
     j = 12 mit Öffnung links, j = 17 mit Öffnung rechts): eine Schlangenlinie."""
     n = C.N
     g = np.zeros((n, n), bool)
@@ -83,7 +83,7 @@ def detour_ratio(grid):
 
 
 def fitness_distance_correlation(grid):
-    """Korrelation (Pearson) zwischen Luftlinie zum Ziel und wahrem Weg zum Ziel über alle freien, erreichbaren Zellen. 1 = Fitness führt zum Ziel, nahe 0 oder negativ = täuschend."""
+    """Korrelation (Pearson) zwischen Luftlinie zum Ziel und wahrem Weg zum Ziel über alle freien, erreichbaren Zellen. 1 = beide steigen genau gemeinsam (im freien Feld 0,97); kleiner = die Luftlinie sagt weniger über den Weg."""
     true = bfs_distances(grid, cell_of(C.GOAL))
     mask = np.isfinite(true) & ~grid
     return float(np.corrcoef(euclid_field(grid)[mask], true[mask])[0, 1])

@@ -8,7 +8,7 @@ Interaktive Demo zu **täuschenden Suchproblemen**. **Erstes Stück (Wurzel) der
 [Sebastian Hanisch](https://sebastianhanisch.net) (Operations Research und Machine Learning): ein Verfahren, ein wachsendes Beispiel, jedes Folgestück hebt genau eine Annahme auf.
 
 Ein Hof-Roboter soll durch ein Labyrinth zum Ziel; ein **Genetischer Algorithmus** sucht seine Steuerfolge, und die Fitness ist der Abstand der Endposition zum Ziel. Zwischen Start und Ziel steht eine Wand: der kürzeste Weg führt zunächst
-**vom Ziel weg**, die Fitness belohnt das Gegenteil, und die Suche bleibt in der Sackgasse unter dem Ziel stehen. Das Stück zeigt das Problem und misst ehrlich, **wie weit es sich mit einfachen Mitteln lösen lässt** (mehr Individuen,
+**vom Ziel weg**, die Fitness belohnt das Gegenteil, und die Suche kann in der Sackgasse unter dem Ziel hängen bleiben. Das Stück zeigt das Problem und misst ehrlich, **wie weit es sich mit einfachen Mitteln lösen lässt** (mehr Individuen,
 stärkere Mutation, mehr Budget) und wo nicht. Alle späteren Stücke der Linie bauen auf diesem Labyrinth auf.
 
 ## Kernfrage
@@ -22,9 +22,9 @@ Wann führt eine Fitness, die „nah am Ziel“ misst, in die Irre, wie lässt s
 - **Roboter** (`dm_robot.py`): feste Steuerfolge aus **140 Befehlen** (Drehung ∈ [−1, 1] mal 0.6 rad, Tempo ∈ [0, 1] mal 0.7 Zellen je Schritt, Anfangsrichtung π/4), kein Sensor; wer in eine belegte Zelle fahren würde, bleibt stehen.
   **Verhalten** = Endposition. Die Simulation fährt ganze Populationen vektorisiert.
 - **Suche** (`dm_search.py`): Genetischer Algorithmus, Fitness = −Abstand zum Ziel, 100 Individuen, Turnier der Größe 3, die zwei Besten bleiben, jedes Kind ist die Mutation eines Elters (Gauß σ = 0.25 auf 15 % der Gene), **keine Kreuzung**.
-  **Erfolg:** ein Individuum endet höchstens 2 Zellen vom Ziel. Zufall nur über `numpy.random.default_rng(seed)`.
-- **Täuschungsmaße, exakt und ohne Suche:** kürzester Weg (Breitensuche, 4er-Nachbarschaft) durch Luftlinie = **Umwegfaktor**; **Fitness-Distanz-Korrelation** (Jones und Forrest 1995) zwischen Luftlinie zum Ziel und wahrem Weg zum Ziel über
-  alle freien Zellen; **Fallen** = lokale Minima der Luftlinie (freie, vom Start erreichbare Zellen, die kein freier Nachbar unterbietet).
+  **Erfolg:** ein Individuum endet weniger als 2 Zellen vom Ziel. Zufall nur über `numpy.random.default_rng(seed)`.
+- **Täuschungsmaße, exakt und ohne Suche:** kürzester Weg (Breitensuche, 4er-Nachbarschaft) durch Luftlinie = **Umwegfaktor**; **Fitness-Distanz-Korrelation** (in Anlehnung an Jones und Forrest 1995) zwischen Luftlinie zum Ziel und wahrem Weg zum Ziel über
+  alle freien Zellen (nicht über Steuerfolgen gerechnet; im freien Feld 0,97); **Fallen** = lokale Minima der Luftlinie (freie, vom Start erreichbare Zellen, die kein freier Nachbar unterbietet).
 - **Gegenproben:** (1) Breitensuche, kürzester Weg, Luftlinie und Korrelation auf Handlabyrinthen (5 × 5 mit Pfosten, gerader Gang mit Korrelation genau 1); (2) Kinematik von Hand (ein Schritt, Drehung, Kollision an der Wand bei y = 11.9);
   (3) die vektorisierte Population gleich Einzelfahrten; (4) GA-Einheiten (Elite bleibt, Kinder ohne Mutation sind Kopien, Turnier bevorzugt Bessere, Grenzen der Gene, Zählung der Evaluationen bis zum Erfolg von Hand);
   (5) **Lösbarkeit:** eine aus dem kürzesten Pfad abgeleitete Steuerfolge fährt in allen fünf Stufen ins Ziel, auch in der Schlangenlinie mit 136 von 140 Schritten; (6) ein Studienlauf wird mit demselben Seed frisch reproduziert.
@@ -52,7 +52,7 @@ Alle Zahlen stehen in `tests/test_claims.py`. Längen in Zellen, Aufwand in Eval
   (Umwegfaktor) und die lokalen Minima sind seitdem fester Teil des Stücks: Täuschung wird gemessen, nicht behauptet.
 - **Die Täuschung ist eine Kante, keine Rampe.** Gemessen sind Stufe 0 bis 2 für alle 20 Läufe leicht (Stufe 2 mit Umwegfaktor 1.94 noch vollständig gelöst), Stufe 3 halb gelöst, Stufe 4 nie: die Schwierigkeit wächst nicht gleichmäßig mit dem Umweg.
 - **Stufe 3 ist teilweise ein Einstellungsproblem.** Die Vormessung (100 Individuen, σ = 0.25, nur 100 Generationen: 9 von 20) legte nahe, die Täuschung sei hart; das Raster zeigt, dass größere Population und stärkere Mutation sie bis auf 20 von 20 lösen.
-  Erst Stufe 4 widersteht allen neun Einstellungen. Der Wurzel-Befund der Linie lautet deshalb nicht „der GA scheitert“, sondern „bei ausreichendem Umweg scheitert er unabhängig von der Einstellung“.
+  Erst Stufe 4 widersteht allen neun Einstellungen. Der Wurzel-Befund der Linie lautet deshalb nicht „der GA scheitert“, sondern „auf Stufe 4 scheitert er in allen neun gemessenen Einstellungen“.
 - **Die Länge der Steuerfolge verschiebt die Kante.** Bei 180 Schritten war Stufe 3 für den GA kein Problem mehr; die Stufen und die 140 Schritte wurden so gewählt, dass die Schlangenlinie gerade noch lösbar ist (136 Schritte), aber vom GA nicht gefunden wird.
 
 ## Ehrliche Grenzen

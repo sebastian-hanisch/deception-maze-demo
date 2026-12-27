@@ -40,7 +40,7 @@ st.title("🧭 Täuschende Landschaften – wenn die Fitness in die Sackgasse f�
 st.markdown(
     """
 Ein Roboter auf dem Hof soll zu einem Ziel fahren, und eine Suche probiert Steuerfolgen aus: je näher eine Fahrt dem Ziel endet, desto besser (die **Fitness**). Das klingt nach einem guten Wegweiser – bis eine **Wand** zwischen
-Roboter und Ziel steht. Dann führt der kürzeste Weg erst einmal **vom Ziel weg**, und die Fitness belohnt jede Fahrt, die an der Wand unter dem Ziel endet. Die Suche läuft in die **Sackgasse**. Das ist eine *täuschende Landschaft*,
+Roboter und Ziel steht. Dann führt der kürzeste Weg erst einmal **vom Ziel weg**, und die Fitness belohnt jede Fahrt, die an der Wand unter dem Ziel endet. Die Suche kann so in die **Sackgasse** laufen. Das ist eine *täuschende Landschaft*,
 und sie ist die Wurzel einer ganzen Linie: Novelty Search und Quality-Diversity fragen nicht mehr „wie nah am Ziel?“, sondern „wie anders als alles Bisherige?“. Dieses erste Stück zeigt nur das Problem, und es misst ehrlich, wie
 weit sich das Problem schon mit einfachen Mitteln (mehr Individuen, stärkere Mutation) lösen lässt.
 """
@@ -69,7 +69,7 @@ with st.expander("So ist das Problem gebaut", expanded=True):
 - **Labyrinth:** 24 × 24 Zellen, Start unten links, Ziel oben links. Stufe 0: freies Feld. Stufen 1 bis 3: eine Querwand mit einer Öffnung (links, in der Mitte, rechts): je weiter rechts, desto länger der Umweg. Stufe 4:
   drei Wände mit Öffnungen abwechselnd rechts und links, eine Schlangenlinie.
 - **Roboter:** fährt eine **feste Folge von 140 Befehlen** (Drehung und Tempo je Schritt, kein Sensor); stößt er an eine Wand, bleibt er stehen. Sein **Verhalten** ist die Endposition.
-- **Suche:** Genetischer Algorithmus mit Fitness = −Abstand der Endposition zum Ziel; Turnierauswahl, die zwei Besten bleiben, Mutation ohne Kreuzung. **Erfolg:** die Endposition liegt höchstens 2 Zellen vom Ziel.
+- **Suche:** Genetischer Algorithmus mit Fitness = −Abstand der Endposition zum Ziel; Turnierauswahl, die zwei Besten bleiben, Mutation ohne Kreuzung. **Erfolg:** die Endposition liegt weniger als 2 Zellen vom Ziel.
 - **Täuschungsmaße (exakt, ohne Suche):** Umwegfaktor (kürzester Weg durch Luftlinie), **Fitness-Distanz-Korrelation** (Korrelation zwischen Luftlinie und wahrem Weg über alle Zellen) und die **Fallen** (lokale Minima der Luftlinie).
         """
     )
@@ -114,14 +114,14 @@ with col_b:
 m1 = st.columns(4)
 m1[0].metric("Luftlinie Start–Ziel", f"{lm['straight']:.1f} Zellen")
 m1[1].metric("Kürzester Weg", f"{lm['path']} Zellen", delta=f"{lm['detour']:.2f}-facher Umweg", delta_color="off")
-m1[2].metric("Fitness-Distanz-Korrelation", f"{lm['fdc']:.2f}", help="1 = die Luftlinie führt zum Ziel; je kleiner, desto täuschender.")
-m1[3].metric("Fallen (lokale Minima)", f"{lm['minima']}", help="Zellen, in denen die Luftlinie zum Ziel kleiner ist als in allen freien Nachbarzellen.")
+m1[2].metric("Fitness-Distanz-Korrelation", f"{lm['fdc']:.2f}", help="Korrelation zwischen Luftlinie und wahrem Weg über alle Zellen. 1 = beide steigen genau gemeinsam; im freien Feld sind es 0,97, weil der Weg nur waagerecht und senkrecht zählt. Kleiner heißt: die Luftlinie sagt weniger über den Weg.")
+m1[3].metric("Fallen (lokale Minima)", f"{lm['minima']}", help="Zellen, von denen keine freie Nachbarzelle (auch schräg) eine kleinere Luftlinie zum Ziel hat.")
 if lm["minima"] == 0:
     st.info("Hier gibt es keine Falle: die Fitness führt von jeder Zelle bergab zum Ziel (Korrelation " + f"{lm['fdc']:.2f}" + "). Eine Wand allein macht noch keine Täuschung – bei Stufe 1 liegt die Öffnung genau auf dem Weg.")
 else:
     st.info(
         f"Die tiefste Falle liegt {lm['trap']:.1f} Zellen vom Ziel entfernt: dort sieht die Fitness nichts Besseres, obwohl der wahre Weg {lm['path']} Zellen lang ist (Umweg {lm['detour']:.2f}-fach, Korrelation {lm['fdc']:.2f}). "
-        "Eine Suche, die nur die Luftlinie kennt, wird an dieser Stelle belohnt und bleibt dort."
+        "Eine Suche, die nur die Luftlinie kennt, wird an dieser Stelle belohnt und kann dort hängen bleiben; wie oft das passiert, zeigt die Studie unten."
     )
 dist_ok, steps_used = _solvability(level)
 st.caption(f"Lösbar? Ja: eine aus dem kürzesten Pfad abgeleitete Steuerfolge fährt ins Ziel (Abstand am Ende {dist_ok:.2f} Zellen, {steps_used} von {C.STEPS} Schritten benutzt). Die Aufgabe liegt also im Suchraum.")
@@ -153,7 +153,7 @@ st.markdown("---")
 st.subheader("🔬 Wie oft gelingt es? Die Studie über 20 Läufe")
 n = PRE["seeds"]
 st.markdown(
-    f"Je Stufe {n} Läufe mit unterschiedlichem Seed, jeweils bis zu {C.fmt_int(PRE['budget'])} Evaluationen ({C.STUDY_GENS} Generationen). **Erfolg** heißt: irgendein Individuum endet höchstens {C.SUCCESS_RADIUS:g} Zellen vom Ziel."
+    f"Je Stufe {n} Läufe mit unterschiedlichem Seed, jeweils bis zu {C.fmt_int(PRE['budget'])} Evaluationen ({C.STUDY_GENS} Generationen). **Erfolg** heißt: irgendein Individuum endet weniger als {C.SUCCESS_RADIUS:g} Zellen vom Ziel."
 )
 st.plotly_chart(build_success_chart(PRE), width="stretch", key="success_chart")
 rows = []
@@ -192,7 +192,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Die Fitness ist ein Wegweiser** (kleiner Abstand = näher am Ziel) | Bei Umwegen führt sie in Sackgassen, die Suche konvergiert dort und liefert Ziele, die nur nah aussehen. | **Novelty Search** (Folgestück): belohnt, anders zu sein als alles Bisherige, statt nah am Ziel |
+| **Die Fitness ist ein Wegweiser** (kleiner Abstand = näher am Ziel) | Bei Umwegen kann sie in Sackgassen führen; die Suche bleibt dann an Punkten stehen, die nur nah aussehen. | **Novelty Search** (Folgestück): belohnt, anders zu sein als alles Bisherige, statt nah am Ziel |
 | **Eine Zielfunktion genügt** | Mit Abstand zum Ziel und einem zweiten Ziel (etwa Fahrzeit) entsteht eine Pareto-Menge, aber die Täuschung bleibt in beiden Zielen. | **[NSGA-II](https://sebastianhanisch-nsga2-demo.streamlit.app/)** (zwei Ziele) und **Novelty plus Ziel** (Folgestück) |
 | **Eine einzelne beste Lösung ist gesucht** | Die Suche liefert einen Weg, nicht die Menge der verschiedenen guten Wege (links herum, rechts herum). | **MAP-Elites** (Folgestück): ein Archiv verschiedener Verhaltensweisen |
 | **Offene Steuerfolge, kein Sensor** | Mit Sensoren (Abstand zur Wand) könnte ein Netz Wände umfahren; hier kennt der Roboter das Labyrinth nicht und fährt blind. | kein Folgestück |
@@ -235,7 +235,7 @@ Genom: $(a_t, v_t)_{t=1}^{140}$ mit $a_t \in [-1, 1]$, $v_t \in [0, 1]$. Verhalt
 
 **Fitness.** $f(g) = -\lVert b(g) - z \rVert_2$ mit dem Ziel $z$. Erfolg: $\lVert b(g) - z \rVert_2 < 2$.
 
-**Täuschungsmaße.** Luftlinie $e(c) = \lVert m_c - z \rVert_2$ und wahrer Weg $d(c)$ (Breitensuche, 4er-Nachbarschaft) für jede freie Zelle $c$. Fitness-Distanz-Korrelation (Jones und Forrest 1995):
+**Täuschungsmaße.** Luftlinie $e(c) = \lVert m_c - z \rVert_2$ und wahrer Weg $d(c)$ (Breitensuche, 4er-Nachbarschaft) für jede freie Zelle $c$. Fitness-Distanz-Korrelation (in Anlehnung an Jones und Forrest 1995; hier zwischen Luftlinie und Wegabstand der Zellen, nicht über Steuerfolgen):
 $\rho = \mathrm{corr}\bigl(e(c), d(c)\bigr)$. Lokales Minimum: freie, vom Start erreichbare Zelle $c \ne z$ mit $e(c) \le e(c')$ für alle freien Nachbarn $c'$ (8er-Nachbarschaft).
 
 **GA.** Population 100, Turnier der Größe 3, Elite 2, Kinder = Mutation eines Elters (Gauß $\sigma$ auf einem Anteil 0,15 der Gene), keine Kreuzung.
